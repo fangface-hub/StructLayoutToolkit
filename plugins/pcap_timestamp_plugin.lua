@@ -41,8 +41,29 @@ local function transform_timestamps(instance, transform_pcap, transform_pcapng)
 end
 
 local function format_timestamp(seconds, nanoseconds)
-	return os.date("!%Y-%m-%d %H:%M:%S", seconds) ..
-		string.format(".%09d", nanoseconds)
+	local days = seconds // 86400
+	local remainder = seconds % 86400
+	local z = days + 719468
+	local era = (z >= 0 and z or z - 146096) // 146097
+	local day_of_era = z - era * 146097
+	local year_of_era = (day_of_era - day_of_era // 1460 +
+		day_of_era // 36524 - day_of_era // 146096) // 365
+	local day_of_year = day_of_era -
+		(365 * year_of_era + year_of_era // 4 - year_of_era // 100)
+	local month_prime = (5 * day_of_year + 2) // 153
+	local day = day_of_year - (153 * month_prime + 2) // 5 + 1
+	local month = month_prime + (month_prime < 10 and 3 or -9)
+	local year = year_of_era + era * 400 + (month <= 2 and 1 or 0)
+	return string.format(
+		"%04d-%02d-%02d %02d:%02d:%02d.%09d",
+		year,
+		month,
+		day,
+		remainder // 3600,
+		remainder % 3600 // 60,
+		remainder % 60,
+		nanoseconds
+	)
 end
 
 local function pcapng_units_per_second(timestamp)
@@ -134,4 +155,4 @@ return {
 		)
 		return instance
 	end,
-}
+}
