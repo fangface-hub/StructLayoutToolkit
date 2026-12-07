@@ -160,7 +160,7 @@ def test_start_editor_process_detaches_from_launcher(monkeypatch):
 def test_start_editor_process_uses_protocol_when_packaged(monkeypatch):
     calls = []
     monkeypatch.setattr(app, "is_packaged", lambda: True)
-    monkeypatch.setattr(app.os, "startfile", calls.append)
+    monkeypatch.setattr(app.os, "startfile", calls.append, raising=False)
     monkeypatch.setattr(
         app.subprocess,
         "Popen",
